@@ -1,0 +1,10 @@
+#trend-chart { display: block; width: 100%; height: 230px; }
+.trend-table { margin: 1rem 0; overflow-x: auto; }
+.trend-table table { border-collapse: collapse; font-size: 0.85rem; }
+.trend-table td, .trend-table th { padding: 0.35rem; text-align: center; }
+.trend-table th[scope="row"] { text-align: left; }
+.article-card-link { width: 100%; border: 0; background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+#article-detail { position: fixed; inset: 0; margin: auto; max-width: min(90vw, 36rem); padding: 1.5rem; color: inherit; }
+#article-detail::backdrop { background: rgb(22 30 39 / 45%); }
+#article-detail form { text-align: right; }
+.trend-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; font-size: 0.86rem; padding-left: 1rem; }

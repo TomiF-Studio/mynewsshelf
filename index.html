@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My News Shelf | 公開デモ</title>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./demo.css">
+  <script src="./demo.js" defer></script>
+</head>
+<body>
+  <header class="site-header"><a class="brand" href="./"><span class="brand-mark" aria-hidden="true">M</span> My News Shelf</a></header>
+  <main class="page-shell">
+    <section class="welcome" aria-labelledby="page-title">
+      <h1 id="page-title">今日のニュースを、あなたの棚に。</h1>
+      <p class="welcome-note">サンプルデータで動く公開デモです。記事・媒体名・集計値は架空です。</p>
+    </section>
+    <section class="pickup" aria-labelledby="pickup-title">
+      <div class="section-heading"><h2 id="pickup-title">AI Pickup</h2></div>
+      <div id="pickup-controls" class="trending-keywords" role="group" aria-label="AI Pickupのテーマ"></div>
+      <ol id="pickup-articles" class="article-list pickup-article-list" aria-live="polite"></ol>
+    </section>
+    <section class="trending-section" aria-labelledby="trending-title">
+      <div class="section-heading"><h2 id="trending-title">いま話題のキーワード</h2></div>
+      <div id="trend-controls" class="trending-keywords" role="group" aria-label="トレンドテーマ"></div>
+      <div class="content-card trend-content-card">
+        <h3 class="trend-chart-title">キーワード別の日次記事数</h3>
+        <canvas id="trend-chart" role="img" aria-label="日次記事数の折れ線グラフ"></canvas>
+        <ul id="trend-legend" class="trend-legend" aria-label="グラフの凡例"></ul>
+        <details class="trend-table"><summary>グラフの数値を見る</summary><table id="trend-values"></table></details>
+        <section class="related-section" aria-labelledby="related-title">
+          <h3 id="related-title">このテーマの関連記事</h3>
+          <ol id="related-articles" class="article-list" aria-live="polite"></ol>
+        </section>
+      </div>
+    </section>
+    <section class="news-section" aria-labelledby="news-title">
+      <div class="section-heading"><h2 id="news-title">新着ニュース</h2></div>
+      <div class="content-card news-content-card"><ol id="news-articles" class="article-list news-article-list"></ol></div>
+    </section>
+  </main>
+  <dialog id="article-detail" class="content-card" aria-labelledby="detail-title">
+    <form method="dialog"><button type="submit" class="secondary-button">閉じる</button></form>
+    <p id="detail-meta" class="article-meta"></p>
+    <h2 id="detail-title"></h2>
+    <p id="detail-summary"></p>
+    <p class="detail-demo-note">このデモ用に作成したサンプル記事です。</p>
+  </dialog>
+</body>
+</html>
