@@ -1,7 +1,7 @@
 :root {
   color-scheme: light;
   --color-primary: #3e6d8e;
-  --color-background: #f6f3ee;
+  --color-background: #ffffff;
   --color-accent: #a87254;
   --color-sub: #a8c8da;
   --color-text: #333333;
@@ -128,7 +128,7 @@ h2 {
   line-height: 1.6;
 }
 .pickup-article-list {
-  margin-top: 12px;
+  margin-top: 8px;
 }
 .pickup-article-list .article-summary {
   display: -webkit-box;
@@ -325,7 +325,7 @@ h2 {
 .trending-keywords {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 5px;
 }
 
 .trending-keyword {
@@ -480,7 +480,7 @@ h2 {
 .article-card-link {
   display: block;
   min-height: 100%;
-  padding: 14px 58px 14px 15px;
+  padding: 10px 58px 10px 15px;
   color: inherit;
   text-decoration: none;
 }
@@ -864,7 +864,10 @@ h2 {
 }
 .media-card-heading h3 {
   margin: 0;
-  font: 500 18px/1.35 Georgia, "Yu Mincho", serif;
+  font:
+    500 18px/1.35 Georgia,
+    "Yu Mincho",
+    serif;
 }
 .media-category {
   margin: 5px 0 0;

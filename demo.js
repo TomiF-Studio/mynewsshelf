@@ -18,7 +18,7 @@ const themes = [
   { name: "学び・技術", keywords: ["プログラミング", "教材", "データ分析", "研究"], articles: [["データ分析の教材を公開", "練習用データで、集計と可視化の基本を学べる教材を公開したという想定の記事です。"]] },
 ];
 const dates = ["12/4", "12/5", "12/6", "12/7", "12/8", "12/9", "12/10"];
-const colors = ["#315e7b", "#9c5439", "#547043", "#795883"];
+const colors = ["#254fce", "#087f9a", "#6250b3", "#2870a8"];
 const allArticles = themes.flatMap((theme, index) => {
   theme.series = theme.keywords.map((_, series) => dates.map((_, day) =>
     (day * (series + 2) + index * 3 + series) % 8 + (day >= 4 ? 2 : 0)));
@@ -75,8 +75,13 @@ function themeControls(id, availableThemes, select) {
   select(availableThemes[0]);
 }
 
+const trendCanvas = byId("trend-chart");
+const trendTooltip = byId("trend-chart-tooltip");
+const chartLeft = 28;
+const chartRight = 24;
+
 function chart(theme) {
-  const canvas = byId("trend-chart");
+  const canvas = trendCanvas;
   const ctx = canvas.getContext("2d");
   const width = Math.max(canvas.clientWidth, 1);
   const height = canvas.clientHeight;
@@ -85,17 +90,16 @@ function chart(theme) {
   canvas.height = height * scale;
   ctx.scale(scale, scale);
   ctx.font = "12px sans-serif";
-  const left = 28;
   const bottom = height - 28;
-  const x = (index) => left + index * (width - left - 24) / (dates.length - 1);
+  const x = (index) => chartLeft + index * (width - chartLeft - chartRight) / (dates.length - 1);
   const y = (value) => bottom - value * (bottom - 12) / 10;
   for (const value of [0, 2, 4, 6, 8, 10]) {
-    ctx.strokeStyle = "#dedbd6";
+    ctx.strokeStyle = "#dce5f5";
     ctx.beginPath();
-    ctx.moveTo(left, y(value));
+    ctx.moveTo(chartLeft, y(value));
     ctx.lineTo(width - 16, y(value));
     ctx.stroke();
-    ctx.fillStyle = "#51565c";
+    ctx.fillStyle = "#536687";
     ctx.fillText(String(value), 4, y(value) + 4);
   }
   dates.forEach((date, index) => ctx.fillText(date, x(index) - 12, height - 8));
@@ -111,32 +115,7 @@ function chart(theme) {
   });
 }
 
-function table(theme) {
-  const tableBody = document.createElement("tbody");
-  const header = document.createElement("tr");
-  for (const label of ["キーワード", ...dates]) {
-    const cell = document.createElement("th");
-    cell.scope = "col";
-    cell.textContent = label;
-    header.append(cell);
-  }
-  const tableHead = document.createElement("thead");
-  tableHead.append(header);
-  theme.keywords.forEach((keyword, index) => {
-    const row = document.createElement("tr");
-    const label = document.createElement("th");
-    label.scope = "row";
-    label.style.color = colors[index];
-    label.textContent = keyword;
-    row.append(label);
-    for (const count of theme.series[index]) {
-      const cell = document.createElement("td");
-      cell.textContent = count;
-      row.append(cell);
-    }
-    tableBody.append(row);
-  });
-  byId("trend-values").replaceChildren(tableHead, tableBody);
+function renderTrendLegend(theme) {
   byId("trend-legend").replaceChildren(...theme.keywords.map((keyword, index) => {
     const item = document.createElement("li");
     item.style.color = colors[index];
@@ -146,12 +125,48 @@ function table(theme) {
 }
 
 let activeTrend = themes[0];
+trendCanvas.addEventListener("pointermove", (event) => {
+  const bounds = trendCanvas.getBoundingClientRect();
+  const pointerX = event.clientX - bounds.left;
+  const plotWidth = bounds.width - chartLeft - chartRight;
+  if (plotWidth <= 0) return;
+
+  const fraction = Math.max(0, Math.min(1, (pointerX - chartLeft) / plotWidth));
+  const day = Math.round(fraction * (dates.length - 1));
+  const date = document.createElement("strong");
+  date.textContent = dates[day];
+  const values = activeTrend.keywords.map((keyword, index) => {
+    const value = document.createElement("div");
+    value.style.color = colors[index];
+    value.textContent = `${keyword} ${activeTrend.series[index][day]}件`;
+    return value;
+  });
+  trendTooltip.replaceChildren(date, ...values);
+  trendTooltip.hidden = false;
+  const offset = pointerX + 12;
+  const tooltipWidth = trendTooltip.offsetWidth;
+  trendTooltip.style.left = `${offset + tooltipWidth <= bounds.width
+    ? offset
+    : Math.max(0, pointerX - tooltipWidth - 12)}px`;
+});
+trendCanvas.addEventListener("pointerleave", () => { trendTooltip.hidden = true; });
+
 themeControls("pickup-controls", themes.slice(0, 3), (theme) => articleList("pickup-articles", theme.items));
 themeControls("trend-controls", themes, (theme) => {
   activeTrend = theme;
+  trendTooltip.hidden = true;
   chart(theme);
-  table(theme);
+  renderTrendLegend(theme);
   articleList("related-articles", theme.items);
 });
 articleList("news-articles", [...allArticles].sort((a, b) => b.date.localeCompare(a.date)));
-new ResizeObserver(() => chart(activeTrend)).observe(byId("trend-chart"));
+new ResizeObserver(() => {
+  trendTooltip.hidden = true;
+  chart(activeTrend);
+}).observe(trendCanvas);
+
+const backToTop = document.querySelector(".back-to-top");
+const pageTitle = byId("page-title");
+new IntersectionObserver(([entry]) => {
+  backToTop.hidden = entry.boundingClientRect.bottom > 0;
+}).observe(pageTitle);
