@@ -102,16 +102,34 @@ function chart(theme) {
     ctx.fillStyle = "#536687";
     ctx.fillText(String(value), 4, y(value) + 4);
   }
-  dates.forEach((date, index) => ctx.fillText(date, x(index) - 12, height - 8));
+  dates.forEach((date, index) => {
+    if (width >= 360 || index === 0 || index === dates.length - 1 || index % 2 === 0) {
+      ctx.fillText(date, x(index) - 12, height - 8);
+    }
+  });
   theme.series.forEach((values, index) => {
     ctx.strokeStyle = colors[index];
     ctx.lineWidth = 2;
     ctx.beginPath();
+    let segmentOpen = false;
     values.forEach((value, day) => {
-      if (day === 0) ctx.moveTo(x(day), y(value));
-      else ctx.lineTo(x(day), y(value));
+      if (value === null) {
+        segmentOpen = false;
+      } else if (segmentOpen) {
+        ctx.lineTo(x(day), y(value));
+      } else {
+        ctx.moveTo(x(day), y(value));
+        segmentOpen = true;
+      }
     });
     ctx.stroke();
+    ctx.fillStyle = colors[index];
+    values.forEach((value, day) => {
+      if (value === null) return;
+      ctx.beginPath();
+      ctx.arc(x(day), y(value), 3, 0, 2 * Math.PI);
+      ctx.fill();
+    });
   });
 }
 
@@ -138,7 +156,7 @@ trendCanvas.addEventListener("pointermove", (event) => {
   const values = activeTrend.keywords.map((keyword, index) => {
     const value = document.createElement("div");
     value.style.color = colors[index];
-    value.textContent = `${keyword} ${activeTrend.series[index][day]}件`;
+    value.textContent = `${keyword} ${activeTrend.series[index][day] ?? "—"}件`;
     return value;
   });
   trendTooltip.replaceChildren(date, ...values);
@@ -170,3 +188,32 @@ const pageTitle = byId("page-title");
 new IntersectionObserver(([entry]) => {
   backToTop.hidden = entry.boundingClientRect.bottom > 0;
 }).observe(pageTitle);
+
+byId("trend-period").textContent = `直近7日間（${dates[0]}〜${dates.at(-1)}）`;
+byId("demo-article-count").textContent = `サンプル記事数：${allArticles.length}件`;
+const demoNavigation = [...document.querySelectorAll("[data-demo-view]")];
+const demoSettings = byId("settings");
+const demoHomeSections = [...document.querySelectorAll("main > section:not(#settings)")];
+const demoHomeNav = document.querySelector(".news-nav");
+
+function showDemoView() {
+  const view = location.hash.slice(1);
+  const settingsOpen = view === "settings" || view === "settings-article-data";
+  demoSettings.hidden = !settingsOpen;
+  demoHomeNav.hidden = settingsOpen;
+  demoHomeSections.forEach((section) => { section.hidden = settingsOpen; });
+  demoNavigation.forEach((link) => {
+    const active = link.dataset.demoView === (settingsOpen ? "settings" : view === "trends" ? "trends" : "home");
+    link.classList.toggle("is-active", active);
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
+  if (settingsOpen) {
+    demoSettings.scrollIntoView();
+  } else if (view === "trends" || view === "latest") {
+    byId(view).scrollIntoView();
+  }
+}
+
+window.addEventListener("hashchange", showDemoView);
+showDemoView();

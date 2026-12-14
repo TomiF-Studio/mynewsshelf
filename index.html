@@ -2,7 +2,8 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1f5fd">
   <title>My News Shelf | 公開デモ</title>
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./demo.css">
@@ -18,7 +19,7 @@
       </nav>
     </div>
   </header>
-  <main class="page-shell">
+  <main id="home" class="page-shell">
     <p class="welcome-note">サンプルデータで動く公開デモです。記事・媒体名・集計値は架空です。</p>
     <section class="pickup" aria-labelledby="pickup-title">
       <div class="section-heading"><h2 id="pickup-title">AI Pickup</h2></div>
@@ -29,7 +30,8 @@
       <div class="section-heading"><h2 id="trending-title">いま話題のキーワード</h2></div>
       <div id="trend-controls" class="trending-keywords" role="group" aria-label="トレンドテーマ"></div>
       <div class="content-card trend-content-card">
-        <h3 class="trend-chart-title">キーワード別の日次記事数</h3>
+        <h3 class="trend-chart-title">関連キーワードの日次記事数</h3>
+        <p id="trend-period" class="trend-data-note"></p>
         <div class="trend-chart-plot">
           <canvas id="trend-chart" role="img" aria-label="日次記事数の折れ線グラフ"></canvas>
           <div id="trend-chart-tooltip" class="trend-chart-tooltip" hidden></div>
@@ -42,10 +44,39 @@
       </div>
     </section>
     <section id="latest" class="news-section" aria-labelledby="news-title">
-      <div class="section-heading"><h2 id="news-title">新着ニュース</h2></div>
+      <div class="section-heading">
+        <h2 id="news-title">新着ニュース</h2>
+        <button class="secondary-button" type="button" disabled aria-describedby="demo-update-note">ニュースを更新</button>
+      </div>
+      <p id="demo-update-note" class="news-feed-note">公開デモではサンプル記事を表示しています。</p>
       <div class="content-card news-content-card"><ol id="news-articles" class="article-list news-article-list"></ol></div>
     </section>
+    <section id="settings" class="settings-page" aria-label="設定" hidden>
+      <nav class="settings-nav" aria-label="設定カテゴリ">
+        <p class="eyebrow">SETTINGS</p>
+        <a href="#settings-article-data">記事データ管理</a>
+      </nav>
+      <div class="settings-content">
+        <section id="settings-article-data" class="settings-section article-data-settings" aria-labelledby="article-data-title">
+          <div class="section-heading"><div><p class="eyebrow">STORAGE</p><h2 id="article-data-title">記事データ管理</h2></div></div>
+          <div class="article-data-measure">
+            <p id="demo-article-count"></p>
+            <p>記事の保持期間：14日間</p>
+            <p>容量予測：計測中</p>
+            <p>観測日数：0日</p>
+          </div>
+          <div class="article-data-actions">
+            <button class="secondary-button danger-text-button" type="button" disabled>記事データをリセット</button>
+          </div>
+        </section>
+      </div>
+    </section>
   </main>
+  <nav class="bottom-nav" aria-label="メインナビゲーション">
+    <a class="nav-item is-active" href="#home" data-demo-view="home" aria-current="page"><span aria-hidden="true">⌂</span><span>ホーム</span></a>
+    <a class="nav-item" href="#trends" data-demo-view="trends"><span aria-hidden="true">▤</span><span>トピック</span></a>
+    <a class="nav-item" href="#settings" data-demo-view="settings"><span aria-hidden="true">⚙</span><span>設定</span></a>
+  </nav>
   <a class="back-to-top" href="#page-title" aria-label="ページの先頭へ" hidden>↑ TOP</a>
   <dialog id="article-detail" class="content-card" aria-labelledby="detail-title">
     <form method="dialog"><button type="submit" class="secondary-button">閉じる</button></form>

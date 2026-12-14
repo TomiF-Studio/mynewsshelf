@@ -158,7 +158,7 @@
 .back-to-top {
   position: fixed;
   right: max(16px, env(safe-area-inset-right));
-  bottom: max(16px, env(safe-area-inset-bottom));
+  bottom: calc(72px + env(safe-area-inset-bottom));
   z-index: 5;
   display: grid;
   place-items: center;
@@ -256,4 +256,14 @@ h2,
 .news-nav a:hover,
 .news-nav a:focus-visible {
   text-decoration: underline;
+}
+
+.news-nav[hidden],
+.page-shell > section[hidden] {
+  display: none;
+}
+
+button:disabled {
+  opacity: .65;
+  cursor: default;
 }
